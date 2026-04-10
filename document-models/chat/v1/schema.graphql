@@ -1,0 +1,117 @@
+scalar Unknown
+scalar DateTime
+scalar Attachment
+scalar Address
+scalar Amount_Tokens
+scalar EthereumAddress
+scalar EmailAddress
+scalar Amount_Percentage
+scalar Date
+scalar URL
+scalar Amount_Money
+scalar OLabel
+scalar Currency
+scalar PHID
+scalar OID
+scalar Amount_Fiat
+scalar Amount_Currency
+scalar Amount_Crypto
+scalar Amount
+scalar Upload
+
+enum AttachmentType {
+  IMAGE
+  GIF
+  LINK
+  FILE
+}
+
+type Reaction {
+  id: OID!
+  emoji: String!
+  participantIds: [OID!]!
+}
+
+type Attachment {
+  id: OID!
+  type: AttachmentType!
+  url: URL!
+  title: String
+  description: String
+  thumbnailUrl: String
+}
+
+type Message {
+  id: OID!
+  authorId: OID!
+  content: String!
+  timestamp: DateTime!
+  edited: Boolean!
+  editedAt: DateTime
+  replyToId: OID
+  reactions: [Reaction!]!
+  attachments: [Attachment!]!
+}
+
+type ChatState {
+  channelId: PHID
+  messages: [Message!]!
+  pinnedMessageIds: [String!]!
+}
+
+# config
+
+input SetChannelIdInput {
+  channelId: PHID!
+}
+
+# messages
+
+input AttachmentInput {
+  id: OID!
+  type: AttachmentType!
+  url: URL!
+  title: String
+  description: String
+  thumbnailUrl: String
+}
+
+input SendMessageInput {
+  id: OID!
+  authorId: OID!
+  content: String!
+  timestamp: DateTime!
+  replyToId: OID
+  attachments: [AttachmentInput!]
+}
+
+input EditMessageInput {
+  messageId: OID!
+  content: String!
+  editedAt: DateTime!
+}
+
+input DeleteMessageInput {
+  messageId: OID!
+}
+
+input PinMessageInput {
+  messageId: OID!
+}
+
+input UnpinMessageInput {
+  messageId: OID!
+}
+
+input AddReactionInput {
+  id: OID!
+  messageId: OID!
+  emoji: String!
+  participantId: OID!
+}
+
+input RemoveReactionInput {
+  messageId: OID!
+  emoji: String!
+  participantId: OID!
+}

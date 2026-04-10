@@ -1,0 +1,51 @@
+{
+    "name": "powerchat-package",
+    "description": "Discord-like team chat application built on Powerhouse document models",
+    "category": "communication",
+    "publisher": {
+        "name": "Powerhouse",
+        "url": "https://www.powerhouse.inc/"
+    },
+    "documentModels": [
+        {
+            "id": "powerchat/channel",
+            "name": "Channel"
+        },
+        {
+            "id": "powerchat/chat",
+            "name": "Chat"
+        },
+        {
+            "id": "powerchat/group",
+            "name": "Group"
+        },
+        {
+            "id": "powerchat/voice",
+            "name": "Voice"
+        }
+    ],
+    "editors": [
+        {
+            "id": "power-chat-editor",
+            "name": "PowerChat Editor",
+            "documentTypes": [
+                "powerchat/chat"
+            ]
+        },
+        {
+            "id": "power-chat-voice-editor",
+            "name": "PowerChat Voice",
+            "documentTypes": [
+                "powerchat/voice"
+            ]
+        }
+    ],
+    "apps": [
+        {
+            "id": "power-chat",
+            "name": "PowerChat"
+        }
+    ],
+    "subgraphs": [],
+    "processors": []
+}

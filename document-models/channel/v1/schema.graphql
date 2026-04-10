@@ -1,0 +1,95 @@
+scalar Unknown
+scalar DateTime
+scalar Attachment
+scalar Address
+scalar Amount_Tokens
+scalar EthereumAddress
+scalar EmailAddress
+scalar Amount_Percentage
+scalar Date
+scalar URL
+scalar Amount_Money
+scalar OLabel
+scalar Currency
+scalar PHID
+scalar OID
+scalar Amount_Fiat
+scalar Amount_Currency
+scalar Amount_Crypto
+scalar Amount
+scalar Upload
+
+enum ChannelVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum ParticipantRole {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+enum ChannelType {
+  TEXT
+  VOICE
+}
+
+type Participant {
+  id: OID!
+  name: String!
+  avatar: String
+  role: ParticipantRole!
+  joinedAt: DateTime!
+}
+
+type ChannelState {
+  name: String
+  description: String
+  topic: String
+  channelType: ChannelType!
+  visibility: ChannelVisibility!
+  participants: [Participant!]!
+}
+
+# channel
+
+input SetChannelNameInput {
+  name: String!
+}
+
+input SetChannelDescriptionInput {
+  description: String!
+}
+
+input SetChannelVisibilityInput {
+  visibility: ChannelVisibility!
+}
+
+input SetChannelTopicInput {
+  topic: String!
+}
+
+input SetChannelTypeInput {
+  channelType: ChannelType!
+}
+
+# participants
+
+input AddParticipantInput {
+  id: OID!
+  name: String!
+  avatar: String
+  role: ParticipantRole!
+  joinedAt: DateTime!
+}
+
+input RemoveParticipantInput {
+  participantId: OID!
+}
+
+input UpdateParticipantRoleInput {
+  participantId: OID!
+  role: ParticipantRole!
+}

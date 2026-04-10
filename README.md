@@ -1,190 +1,112 @@
-# Document Model Boilerplate
+# PowerChat
 
-This Document Model Boilerplate provides code generation for scaffolding editors and models.
-It ensures compatibility with host applications like Connect and the Reactors for seamless document model and editor integration.
+A Discord-like team communication app built on [Powerhouse](https://www.powerhouse.inc/) document models. Replaces Discord for team chat with channels, voice rooms, emoji reactions, and a dark-themed UI -- all backed by Powerhouse's document-driven architecture.
 
-## Standard Document Model Workflow with help of the boilerplate.
+## Features
 
-This tutorial will guide you through the process of creating a new document model using the Document Model Editor in the Connect app.
+- **Text channels** with message history, reactions, reply threads, link previews, and GIF embeds
+- **Voice channels** with peer-to-peer WebRTC audio, mute/deafen controls, mic test, and sound effects
+- **Channel groups** with drag-and-drop reordering (like Discord categories)
+- **Permissions** -- public/private channels, role-based access (Owner, Admin, Write, Read)
+- **Member management** with autocomplete search and role assignment
+- **Drive app** -- sidebar with channel navigation, mobile hamburger menu
+- **Dark theme** matching Discord's aesthetic
 
-<details>
-<summary>Available NPM commands</summary>
+## Architecture
 
-- `generate`: Updates the generated code according to the JSON spec and GraphQL schema of your document model, made in Connect.
-- `lint`: Checks for errors with ESLint and TypeScript checking.
-- `format`: Formats the code using Prettier.
-- `build`: Builds the library project using Vite.
-- `storybook`: Starts Storybook in development mode.
-- `build-storybook`: Builds Storybook.
-- `test`: Runs Jest for testing.
+PowerChat uses four document models, each with a single responsibility:
 
-</details>
+| Document Model | Extension | Purpose |
+|---|---|---|
+| `powerchat/channel` | `.chat` | Channel permissions, participants, visibility, type (text/voice) |
+| `powerchat/chat` | `.pchat` | Message history, reactions, pins. Links to a channel via `channelId` |
+| `powerchat/group` | `.pgrp` | Channel groups with ordered channel lists |
+| `powerchat/voice` | `.pvc` | Voice room state, active participants, WebRTC signaling |
 
-### 1. Defining Your Document Model GraphQL Schema
+### Editors
 
-Start by creating your own 'Powerhouse Project' (Document model + editor).
+| Editor | Type | Targets |
+|---|---|---|
+| **PowerChat** | Drive app | `powerhouse/document-drive` -- the sidebar + channel navigation |
+| **PowerChat Editor** | Document editor | `powerchat/chat` -- text channel chat UI |
+| **PowerChat Voice** | Document editor | `powerchat/voice` -- voice room with controls |
 
-Step 1: Run the following command to set up your project inside this directory:
+### How channels work
 
-```bash
-npm create document-model-lib
+Each channel in the drive consists of multiple linked documents:
+
+```
+Channel (permissions)  <--channelId--  Chat (messages)
+                       <--channelId--  Voice (audio room)
+Group (ordering)  --channelIds-->  [Channel, Channel, ...]
 ```
 
-Step 2: Use the Document Model Editor in the Connect app
+The drive app reads channel docs for the sidebar (names, visibility, participants), and when you click one, it opens the linked chat or voice document in the editor.
 
-The following command gives you access to all the powerhouse CLI tools available, install it globally if you are a poweruser.
+## Getting started
 
-```bash
-npm install ph-cmd
-```
+### Prerequisites
 
-Now you are able to launch Connect in Studio Mode (Locally):
+- Node.js 20+
+- [Powerhouse CLI](https://www.npmjs.com/package/ph-cmd) (`npm install -g ph-cmd`)
 
-```bash
-npm run connect
-```
-
-Open the 'Document Model' creator at the bottom of connect to define your document mode with it's GraphQL Schema Definition.
-This schema will define the structure and fields for your document model using GraphQL.
-Follow one of our tutorials on Academy to get familiar with the process.
-
-### 2. Defining Document Model Operations
-
-Using the Document Model Operations Editor, define the operations for your document model and their GraphQL counterparts.
-These operations will handle state changes within your document model.
-
-**Best Practices:**
-
-- Clearly define CRUD operations (Create, Read, Update, Delete).
-- Use GraphQL input types to specify the parameters for each operation.
-- Ensure that operations align with user intent to maintain a clean and understandable API.
-
-### 3. Generating Scaffolding Code
-
-Export your document model as a .zip file from Connect.
-Import the .zip file into your project directory created in Step 1.
-Run the following command to generate the scaffolding code:
+### Development
 
 ```bash
-npm run generate YourModelName.phdm.zip
+npm install
+ph vetra          # Start local dev environment (Vetra Studio + Switchboard)
 ```
 
-This will create a new directory under /document-models containing:
+Open `http://localhost:3000` to access Connect with the PowerChat editors.
 
-JSON file with the document model specification.
-GraphQL file with state and operation schemas.
-A gen/ folder with autogenerated code.
-A src/ folder for your custom code implementation.
-
-### 4. Implementing Reducer Code and Unit Tests
-
-Navigate to the reducer directory:
+### Build and publish
 
 ```bash
-cd document-models/"YourModelName"/src/reducers
+ph build
+ph publish --registry https://registry.dev.vetra.io --tag dev
 ```
 
-Implement the reducer functions for each document model operation. These functions will handle state transitions.
+### Deploy to a Switchboard
 
-Add utility functions in:
+Set the environment variable on your Switchboard:
 
-```bash
-document-models/"YourModelName"/src/utils.ts
+```
+PH_REGISTRY_URL=https://registry.dev.vetra.io
+PH_REGISTRY_PACKAGES=powerchat-package@1.0.0-dev.4
 ```
 
-Write unit tests to ensure the correctness of your reducers:
+Create a drive with the PowerChat app via GraphQL:
 
-Test files should be located in:
-
-```bash
-document-models/"YourModelName"/src/reducers/tests
-```
-
-Run the tests:
-
-```bash
-npm test
-```
-
-Test the editor functionality:
-
-```bash
-npm run connect
-```
-
-### 5. Implementing Document Editors
-
-Generate the editor template for your document model:
-
-```bash
-npm run generate -- --editor YourModelName --document-types powerhouse/YourModelName
-```
-
-The --editor flag specifies the name of your document model.
-The --document-types flag links the editor to your document model type.
-After generation:
-
-Open the editor template:
-
-```bash
-editors/YourModelName/editor.tsx
-```
-
-Customize the editor interface to suit your document model.
-
-### 6. Testing the Document Editor
-
-Run the Connect app to test your document editor:
-
-```bash
-npm run connect
-```
-
-Verify that the editor functions as expected.
-Perform end-to-end testing to ensure smooth integration between the document model and its editor.
-
-### 7. Adding a Manifest File
-
-Create a manifest file to describe your document model and editor. This enables proper integration with the host application.
-
-**Example manifest.json:**
-
-```json
-{
-  "name": "your-model-name",
-  "description": "A brief description of your document model.",
-  "category": "your-category", // e.g., "Finance", "People Ops", "Legal"
-  "publisher": {
-    "name": "your-publisher-name",
-    "url": "your-publisher-url"
-  },
-  "documentModels": [
-    {
-      "id": "your-model-id",
-      "name": "your-model-name"
+```graphql
+mutation {
+  DocumentDrive {
+    createDocument(name: "PowerChat", preferredEditor: "power-chat") {
+      id
     }
-  ],
-  "editors": [
-    {
-      "id": "your-editor-id",
-      "name": "your-editor-name",
-      "documentTypes": ["your-model-id"]
-    }
-  ]
+  }
 }
 ```
 
-### Steps to finalize:
+### Scripts
 
-Place the manifest file at your project root.
-Update your index.js to export your modules and include the new document model and editor.
+| Command | Description |
+|---|---|
+| `ph vetra` | Start local dev environment |
+| `ph build` | Build the package |
+| `npm run test` | Run tests |
+| `npm run tsc` | TypeScript type check |
+| `npm run lint:fix` | Lint and auto-fix |
 
-### Final Thoughts
+## Voice channels
 
-You've now successfully created a Document Model and its corresponding Editor using the Connect app!
+Voice channels use WebRTC for peer-to-peer audio with the Switchboard's document sync as the signaling layer:
 
-Next Steps:
+1. User joins voice channel (document operation syncs to all clients)
+2. Peers discover each other through the voice document's `activeParticipants`
+3. WebRTC offers/answers/ICE candidates are exchanged via `SEND_SIGNAL` operations
+4. Audio flows directly browser-to-browser (not through the server)
+5. Google STUN servers handle NAT traversal
 
-- Expand functionality: Add more operations or complex logic to your document model.
-- Improve UX: Enhance the document editor for a smoother user experience.
-- Integrate with other systems: Use APIs or GraphQL to connect your document model with external services.
+## License
+
+AGPL-3.0-only

@@ -1,0 +1,99 @@
+scalar Unknown
+scalar DateTime
+scalar Attachment
+scalar Address
+scalar Amount_Tokens
+scalar EthereumAddress
+scalar EmailAddress
+scalar Amount_Percentage
+scalar Date
+scalar URL
+scalar Amount_Money
+scalar OLabel
+scalar Currency
+scalar PHID
+scalar OID
+scalar Amount_Fiat
+scalar Amount_Currency
+scalar Amount_Crypto
+scalar Amount
+scalar Upload
+
+type VoiceParticipant {
+  id: OID!
+  name: String!
+  avatar: String
+  joinedAt: DateTime!
+  isMuted: Boolean!
+  isDeafened: Boolean!
+}
+
+type Signal {
+  id: OID!
+  fromPeerId: OID!
+  toPeerId: OID!
+  signalType: String!
+  data: String!
+  timestamp: DateTime!
+}
+
+type VoiceState {
+  channelId: PHID
+  activeParticipants: [VoiceParticipant!]!
+  maxParticipants: Int
+  signals: [Signal!]!
+}
+
+# config
+
+input SetChannelIdInput {
+  channelId: PHID!
+}
+
+input SetMaxParticipantsInput {
+  maxParticipants: Int
+}
+
+# voice
+
+input JoinVoiceInput {
+  id: OID!
+  name: String!
+  avatar: String
+  joinedAt: DateTime!
+}
+
+input LeaveVoiceInput {
+  participantId: OID!
+}
+
+input MuteInput {
+  participantId: OID!
+}
+
+input UnmuteInput {
+  participantId: OID!
+}
+
+input DeafenInput {
+  participantId: OID!
+}
+
+input UndeafenInput {
+  participantId: OID!
+}
+
+# signaling
+
+input SendSignalInput {
+  id: OID!
+  fromPeerId: OID!
+  toPeerId: OID!
+  signalType: String!
+  data: String!
+  timestamp: DateTime!
+}
+
+input ClearSignalsInput {
+  peerId: OID!
+}
